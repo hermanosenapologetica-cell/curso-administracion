@@ -1128,7 +1128,17 @@
       if (!cont) return;
       cont.addEventListener('play', function (e) {
         var t = e.target;
-        if (t && (t.tagName === 'AUDIO' || t.tagName === 'VIDEO')) t.dataset.intentoPlay = '1';
+        if (!t || (t.tagName !== 'AUDIO' && t.tagName !== 'VIDEO')) return;
+        t.dataset.intentoPlay = '1';
+        // Los videos decorativos tipo GIF van en silencio (muted) y se
+        // reproducen solos al entrar en pantalla: no deben pausar el
+        // audio/video del alumno ni ser pausados por el.
+        if (t.dataset.mediaTipo === 'tg') return;
+        var medios = cont.querySelectorAll('audio, video');
+        for (var i = 0; i < medios.length; i++) {
+          var m = medios[i];
+          if (m !== t && m.dataset.mediaTipo !== 'tg' && !m.paused) m.pause();
+        }
       }, true);
       cont.addEventListener('pause', function (e) {
         var t = e.target;
